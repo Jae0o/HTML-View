@@ -20,11 +20,18 @@ const ViewerBody = () => {
   const reconnect = useFolderStore(state => state.reconnect);
   const refreshFolder = useFolderStore(state => state.refreshFolder);
   const selectedDocument = useViewerStore(state => state.selectedDocument);
+  const pendingLink = useViewerStore(state => state.pendingLink);
   const isListVisible = useViewerStore(state => state.isListOpen && !state.isListDismissed);
   const toggleList = useViewerStore(state => state.toggleList);
   const openHelp = useViewerStore(state => state.openHelp);
 
-  const view = resolveBodyView({ isSupported: isFolderPickerSupported(), isRestored, folders, selectedDocument });
+  const view = resolveBodyView({
+    isSupported: isFolderPickerSupported(),
+    isRestored,
+    folders,
+    selectedDocument,
+    pendingLink,
+  });
   const reloadCount = useViewerStore(state => state.reloadCount);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const scrollYRef = useDocumentScroll(iframeRef);

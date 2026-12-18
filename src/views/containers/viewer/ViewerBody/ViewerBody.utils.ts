@@ -1,4 +1,5 @@
 import { type DocumentEntry, type DocumentLocation, type RegisteredFolder, findDocument } from "@libs/features/folder";
+import { type PendingLink, resolveDocumentLink } from "@libs/features/viewer";
 
 // 틀에 글자로 넣은 문서(srcDoc)의 링크는 이 앱의 주소를 기준으로 풀린다 — 그대로 두면 같은 문서 안 이동(#…)까지 틀 안에 이 앱을 연다.
 // 문서 끝에 붙이는 스크립트가 링크 누름을 대신 처리한다:
@@ -35,23 +36,37 @@ interface BodyViewInput {
   isRestored: boolean;
   folders: RegisteredFolder[];
   selectedDocument: DocumentLocation | null;
+  /** 문서 링크로 들어왔는데 아직 못 연 문서 */
+  pendingLink: PendingLink | null;
 }
 
 /** 지금 상태에서 본문에 보여 줄 화면을 고른다 — 위에서부터 먼저 맞는 것 */
-export const resolveBodyView = ({ isSupported, isRestored, folders, selectedDocument }: BodyViewInput): BodyView => {
+export const resolveBodyView = ({
+  isSupported,
+  isRestored,
+  folders,
+  selectedDocument,
+  pendingLink,
+}: BodyViewInput): BodyView => {
   if (!isSupported) return { kind: "unsupported" };
   if (!isRestored) return { kind: "restoring" };
 
-  // 고른 문서의 등록 폴더가 남아 있으면 그 문서가 먼저다. 폴더가 등록 해제됐으면 고르지 않은 것으로 본다
-  const selectedFolder = selectedDocument && folders.find(folder => folder.id === selectedDocument.folderId);
+  // 링크로 들어왔으면 링크의 문서가 먼저다. 찾았으면 고른 문서와 같게 다룬다
+  const target = pendingLink && resolveDocumentLink(folders, pendingLink);
+  if (target?.kind === "disconnected" || target?.kind === "missing") return target;
 
-  if (selectedDocument && selectedFolder) {
+  const selected = target?.kind === "found" ? target.location : selectedDocument;
+
+  // 고른 문서의 등록 폴더가 남아 있으면 그 문서가 먼저다. 폴더가 등록 해제됐으면 고르지 않은 것으로 본다
+  const selectedFolder = selected && folders.find(folder => folder.id === selected.folderId);
+
+  if (selected && selectedFolder) {
     if (selectedFolder.status === "disconnected") return { kind: "disconnected", folderId: selectedFolder.id };
 
-    const document = findDocument(folders, selectedDocument);
+    const document = findDocument(folders, selected);
 
     return document
-      ? { kind: "document", document, folder: selectedFolder, path: selectedDocument.path }
+      ? { kind: "document", document, folder: selectedFolder, path: selected.path }
       : { kind: "missing", folderId: selectedFolder.id };
   }
 

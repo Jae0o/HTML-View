@@ -27,6 +27,7 @@ describe("useViewerStore", () => {
       isListOpen: true,
       isListDismissed: false,
       selectedDocument: null,
+      pendingLink: null,
       favorites: [],
       listView: "all",
       visibleFormats: ["html", "md"],
@@ -62,6 +63,26 @@ describe("useViewerStore", () => {
       listView: "all",
       visibleFormats: ["html", "md"],
     });
+  });
+
+  it("openLink 는 보던 문서를 링크에 옮겨 두고 목록을 닫으며, 두 번 불려도 그 문서를 잃지 않는다", () => {
+    useViewerStore.setState({ selectedDocument: DOCUMENT });
+    useViewerStore.getState().openLink("docs/결과.html");
+    useViewerStore.getState().openLink("docs/결과.html");
+
+    expect(useViewerStore.getState()).toMatchObject({
+      pendingLink: { path: "docs/결과.html", previous: DOCUMENT },
+      selectedDocument: null,
+      isListDismissed: true,
+    });
+    expect(readSaved().pendingLink).toBeUndefined();
+  });
+
+  it("문서를 고르면 아직 못 연 링크를 비운다", () => {
+    useViewerStore.getState().openLink("docs/결과.html");
+    useViewerStore.getState().selectDocument(DOCUMENT);
+
+    expect(useViewerStore.getState()).toMatchObject({ pendingLink: null, selectedDocument: DOCUMENT });
   });
 
   it("closeDocument 는 보던 문서를 닫고 기기에서도 지운다", () => {

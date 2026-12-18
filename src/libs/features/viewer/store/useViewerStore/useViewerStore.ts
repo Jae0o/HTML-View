@@ -23,6 +23,7 @@ const useViewerStore = create<ViewerState>()(
       isListOpen: true,
       isListDismissed: false,
       selectedDocument: null,
+      pendingLink: null,
       favorites: [],
       listView: "all",
       visibleFormats: ["html", "md"],
@@ -38,7 +39,15 @@ const useViewerStore = create<ViewerState>()(
             : { isListOpen: true, isListDismissed: false },
         ),
       dismissList: () => set({ isListDismissed: true }),
-      selectDocument: document => set({ selectedDocument: document, isListDismissed: true }),
+      selectDocument: document => set({ selectedDocument: document, pendingLink: null, isListDismissed: true }),
+      // 목록을 미리 닫아 둔다 — 문서를 찾은 뒤 닫으면 목록이 그려졌다 닫히며 포커스를 가져간다.
+      // 같은 링크로 두 번 불려도(개발 모드) 전에 보던 문서를 잃지 않는다
+      openLink: path =>
+        set(state => ({
+          pendingLink: { path, previous: state.selectedDocument ?? state.pendingLink?.previous ?? null },
+          selectedDocument: null,
+          isListDismissed: true,
+        })),
       closeDocument: () => set({ selectedDocument: null }),
       toggleFavorite: item =>
         set(state => {

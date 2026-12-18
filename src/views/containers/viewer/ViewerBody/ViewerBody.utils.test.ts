@@ -26,11 +26,18 @@ describe("resolveBodyView", () => {
     ({
       id,
       name: id,
+      handle: { name: id },
       status,
       htmlFolders: status === "connected" ? [{ path: "plan-a", documents: [document] }] : [],
     }) as unknown as RegisteredFolder;
   const selected = { folderId: "a", path: "plan-a", fileName: "결과.html" };
-  const base = { isSupported: true, isRestored: true, folders: [folder("a", "connected")], selectedDocument: null };
+  const base = {
+    isSupported: true,
+    isRestored: true,
+    folders: [folder("a", "connected")],
+    selectedDocument: null,
+    pendingLink: null,
+  };
 
   it("폴더를 열 수 없는 브라우저 · 불러오는 중이 가장 먼저다", () => {
     expect(resolveBodyView({ ...base, isSupported: false }).kind).toBe("unsupported");
@@ -45,6 +52,20 @@ describe("resolveBodyView", () => {
       path: "plan-a",
     });
     expect(resolveBodyView({ ...base, selectedDocument: { ...selected, fileName: "없음.html" } })).toEqual({
+      kind: "missing",
+      folderId: "a",
+    });
+  });
+
+  it("링크로 들어왔으면 링크의 문서가 먼저다 — 찾음 · 끊긴 폴더 · 문서 없음", () => {
+    const linked = { ...base, pendingLink: { path: "home/a/plan-a/결과.html", previous: null } };
+
+    expect(resolveBodyView(linked)).toMatchObject({ kind: "document", document, path: "plan-a" });
+    expect(resolveBodyView({ ...linked, folders: [folder("a", "disconnected")] })).toEqual({
+      kind: "disconnected",
+      folderId: "a",
+    });
+    expect(resolveBodyView({ ...linked, pendingLink: { path: "a/plan-a/없음.html", previous: null } })).toEqual({
       kind: "missing",
       folderId: "a",
     });

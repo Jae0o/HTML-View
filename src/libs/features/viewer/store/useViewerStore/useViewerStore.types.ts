@@ -1,6 +1,6 @@
 import type { DocumentFormat, DocumentLocation } from "@libs/features/folder";
 
-import type { FavoriteItem, ListView } from "../../types";
+import type { FavoriteItem, ListView, PendingLink } from "../../types";
 
 export interface ViewerState {
   /** 열기 · 접기 버튼으로 정한 목록 상태. 기기에 기억한다 */
@@ -9,6 +9,8 @@ export interface ViewerState {
   isListDismissed: boolean;
   /** 고른 문서. 기기에 기억해 다시 들어오면 그 문서를 연다 */
   selectedDocument: DocumentLocation | null;
+  /** 문서 링크(#doc=…)로 들어왔는데 아직 못 연 문서. 문서를 열면 비운다. 기억하지 않는다 */
+  pendingLink: PendingLink | null;
   /** 즐겨찾기 — 켠 순서. 기기에 기억한다 */
   favorites: FavoriteItem[];
   /** 목록 보기(전체 · 즐겨찾기만). 기기에 기억한다 */
@@ -35,6 +37,8 @@ export interface ViewerState {
   dismissList: () => void;
   /** 문서를 고른다 — 목록을 잠깐 닫는다 */
   selectDocument: (document: DocumentLocation) => void;
+  /** 문서 링크로 들어왔을 때 — 링크의 문서를 찾게 한다. 목록은 잠깐 닫는다 */
+  openLink: (path: string) => void;
   /** 보던 문서를 닫는다 — 그 문서가 든 폴더를 숨겼을 때. 목록 상태는 그대로 둔다 */
   closeDocument: () => void;
   /** 즐겨찾기를 켜고 끈다 — 켜면 맨 뒤에 붙는다 */
