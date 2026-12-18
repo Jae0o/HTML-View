@@ -1,5 +1,5 @@
 import { type RegisteredFolder, useFolderStore } from "@libs/features/folder";
-import { useViewerStore } from "@libs/features/viewer";
+import { favoriteKey, useViewerStore } from "@libs/features/viewer";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -67,6 +67,8 @@ const meta: Meta<typeof DocumentList> = {
       favorites: [],
       listView: "all",
       visibleFormats: ["html", "md"],
+      expandedFolderIds: [],
+      expandedHtmlFolders: [],
       // 「?」 를 누르면 열림 상태만 남는다(이 스토리에는 도움말 창이 없다) — 스토리마다 닫아 둔다
       isHelpOpen: false,
     });
@@ -77,14 +79,16 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** 열린 목록 — 등록 폴더는 펼쳐 있고 HTML 폴더는 눌러서 펼친다 */
+/** 열린 목록 — 들어오면 폴더가 모두 접혀 있다 */
 export const Open: Story = {};
 
-/** 보던 문서가 있을 때 — 그 HTML 폴더가 펼쳐 있고 줄이 초록 바탕이다 */
+/** 폴더를 펼쳤을 때 — 보던 문서의 줄이 초록 바탕이다 */
 export const WithSelectedDocument: Story = {
   beforeEach: () => {
     useViewerStore.setState({
       selectedDocument: { folderId: "sample", path: "001-create-side-menu", fileName: "플랜.html" },
+      expandedFolderIds: ["sample"],
+      expandedHtmlFolders: [favoriteKey({ kind: "htmlFolder", folderId: "sample", path: "001-create-side-menu" })],
     });
   },
 };
@@ -107,6 +111,7 @@ export const NoFolder: Story = {
 export const WithFavorites: Story = {
   beforeEach: () => {
     useViewerStore.setState({
+      expandedFolderIds: ["sample"],
       favorites: [
         { kind: "htmlFolder", folderId: "sample", path: "001-create-side-menu" },
         { kind: "folder", folderId: "empty" },
@@ -139,13 +144,13 @@ export const FavoritesViewEmpty: Story = {
 /** MD 만 — HTML 칩을 끄면 HTML 만 든 폴더 줄이 빠지고, MD 칩은 끌 수 없어 흐리다 */
 export const MdOnly: Story = {
   beforeEach: () => {
-    useViewerStore.setState({ visibleFormats: ["md"] });
+    useViewerStore.setState({ visibleFormats: ["md"], expandedFolderIds: ["sample"] });
   },
 };
 
 /** HTML 만 — MD 칩을 끄면 HTML 칩은 끌 수 없어 흐리다 */
 export const HtmlOnly: Story = {
   beforeEach: () => {
-    useViewerStore.setState({ visibleFormats: ["html"] });
+    useViewerStore.setState({ visibleFormats: ["html"], expandedFolderIds: ["sample"] });
   },
 };

@@ -32,7 +32,12 @@ const meta: Meta<typeof FolderRows> = {
     ),
   ],
   beforeEach: () => {
-    useViewerStore.setState({ selectedDocument: null, favorites: [], visibleFormats: ["html", "md"] });
+    useViewerStore.setState({
+      selectedDocument: null,
+      favorites: [],
+      visibleFormats: ["html", "md"],
+      expandedFolderIds: ["sample"],
+    });
   },
 };
 

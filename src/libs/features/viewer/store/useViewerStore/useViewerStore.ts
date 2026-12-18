@@ -29,7 +29,7 @@ const useViewerStore = create<ViewerState>()(
       visibleFormats: ["html", "md"],
       reloadCount: 0,
       isHelpOpen: false,
-      collapsedFolderIds: [],
+      expandedFolderIds: [],
       expandedHtmlFolders: [],
       // 목록이 보이면 접고, 안 보이면(접혔거나 잠깐 닫혔으면) 연다
       toggleList: () =>
@@ -74,7 +74,7 @@ const useViewerStore = create<ViewerState>()(
       reloadDocument: () => set(state => ({ reloadCount: state.reloadCount + 1 })),
       openHelp: () => set({ isHelpOpen: true }),
       closeHelp: () => set({ isHelpOpen: false }),
-      toggleFolder: folderId => set(state => ({ collapsedFolderIds: toggleIn(state.collapsedFolderIds, folderId) })),
+      toggleFolder: folderId => set(state => ({ expandedFolderIds: toggleIn(state.expandedFolderIds, folderId) })),
       toggleHtmlFolder: (folderId, path) =>
         set(state => ({ expandedHtmlFolders: toggleIn(state.expandedHtmlFolders, htmlFolderKey(folderId, path)) })),
     }),
@@ -87,17 +87,6 @@ const useViewerStore = create<ViewerState>()(
         listView: state.listView,
         visibleFormats: state.visibleFormats,
       }),
-      // 다시 들어왔을 때 보던 문서의 줄이 보이도록, 그 문서가 든 HTML 폴더만 펼친 채로 시작한다
-      merge: (persisted, current) => {
-        const saved = persisted as Partial<ViewerState> | undefined;
-        const selected = saved?.selectedDocument;
-
-        return {
-          ...current,
-          ...saved,
-          expandedHtmlFolders: selected ? [htmlFolderKey(selected.folderId, selected.path)] : [],
-        };
-      },
     },
   ),
 );

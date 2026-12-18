@@ -33,7 +33,7 @@ describe("useViewerStore", () => {
       visibleFormats: ["html", "md"],
       reloadCount: 0,
       isHelpOpen: false,
-      collapsedFolderIds: [],
+      expandedFolderIds: [],
       expandedHtmlFolders: [],
     });
   });
@@ -172,13 +172,13 @@ describe("useViewerStore", () => {
     expect(readSaved().reloadCount).toBeUndefined();
   });
 
-  it("toggleFolder 로 등록 폴더를 접고 펴며, 접은 상태는 기기에 기억하지 않는다", () => {
+  it("toggleFolder 로 등록 폴더를 펴고 접으며, 펼친 상태는 기기에 기억하지 않는다", () => {
     useViewerStore.getState().toggleFolder("a");
-    expect(useViewerStore.getState().collapsedFolderIds).toEqual(["a"]);
-    expect(readSaved().collapsedFolderIds).toBeUndefined();
+    expect(useViewerStore.getState().expandedFolderIds).toEqual(["a"]);
+    expect(readSaved().expandedFolderIds).toBeUndefined();
 
     useViewerStore.getState().toggleFolder("a");
-    expect(useViewerStore.getState().collapsedFolderIds).toEqual([]);
+    expect(useViewerStore.getState().expandedFolderIds).toEqual([]);
   });
 
   it("toggleHtmlFolder 는 등록 폴더 · 경로가 같은 HTML 폴더만 펴고 접으며, 기기에 기억하지 않는다", () => {
@@ -198,16 +198,14 @@ describe("useViewerStore", () => {
 });
 
 describe("useViewerStore 다시 들어올 때", () => {
-  it("기기에 남은 보던 문서가 든 HTML 폴더만 펼친 채로 시작한다", async () => {
+  it("보던 문서는 남고, 등록 폴더 · HTML 폴더는 모두 접힌 채로 시작한다", async () => {
     memory.set(VIEWER_STORAGE_KEY, JSON.stringify({ state: { selectedDocument: DOCUMENT }, version: 0 }));
     vi.resetModules();
 
     const { default: freshStore } = await import("./useViewerStore");
 
     expect(freshStore.getState().selectedDocument).toEqual(DOCUMENT);
-    expect(freshStore.getState().expandedHtmlFolders).toEqual([
-      favoriteKey({ kind: "htmlFolder", folderId: "a", path: "plan-a" }),
-    ]);
-    expect(freshStore.getState().collapsedFolderIds).toEqual([]);
+    expect(freshStore.getState().expandedHtmlFolders).toEqual([]);
+    expect(freshStore.getState().expandedFolderIds).toEqual([]);
   });
 });

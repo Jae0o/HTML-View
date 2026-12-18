@@ -28,7 +28,7 @@ const DOCUMENT_DEPTH = { 0: 1, 1: 2 } as const;
 
 /** HTML 폴더 한 줄과 그 안의 문서 줄들. 줄 오른쪽 끝 ⋯ 메뉴의 「숨기기」 와 숨길 폴더 고르기 창도 여기서 띄운다 */
 const HtmlFolderRows = ({ folderId, htmlFolder, label, depth = 1, forceExpanded = false }: HtmlFolderRowsProps) => {
-  // 처음에는 접혀 있다(다시 들어오면 보던 문서가 든 폴더만 펼친 채). 펼친 상태는 줄 밖(스토어)에 둬, 검색 · 형식 칩으로 줄이 잠깐 사라져도 남는다
+  // 처음에는 접혀 있다. 펼친 상태는 줄 밖(스토어)에 둬, 검색 · 형식 칩으로 줄이 잠깐 사라져도 남는다
   const expandKey = favoriteKey({ kind: "htmlFolder", folderId, path: htmlFolder.path });
   const isExpanded = useViewerStore(state => state.expandedHtmlFolders.includes(expandKey));
   const toggleHtmlFolder = useViewerStore(state => state.toggleHtmlFolder);

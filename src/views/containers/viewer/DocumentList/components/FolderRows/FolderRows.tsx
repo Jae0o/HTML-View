@@ -46,8 +46,8 @@ const FolderRows = ({
     state.visibleFormats.length === 2 ? EMPTY_FOLDER_LABEL.all : EMPTY_FOLDER_LABEL[state.visibleFormats[0]],
   );
 
-  // 등록 폴더는 처음에 펼쳐 있다 — 접은 상태는 줄 밖(스토어)에 둬, 검색 · 형식 칩으로 줄이 잠깐 사라져도 남는다
-  const isExpanded = useViewerStore(state => !state.collapsedFolderIds.includes(folder.id));
+  // 등록 폴더는 처음에 접혀 있다 — 펼친 상태는 줄 밖(스토어)에 둬, 검색 · 형식 칩으로 줄이 잠깐 사라져도 남는다
+  const isExpanded = useViewerStore(state => state.expandedFolderIds.includes(folder.id));
   const toggleFolder = useViewerStore(state => state.toggleFolder);
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
   const [isRenameOpen, setIsRenameOpen] = useState(false);
