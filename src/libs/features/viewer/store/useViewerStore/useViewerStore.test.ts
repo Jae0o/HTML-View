@@ -124,13 +124,11 @@ describe("useViewerStore", () => {
     expect(useViewerStore.getState().favorites).toEqual([kept]);
   });
 
-  it("toggleListView 로 전체 · 즐겨찾기 보기를 바꾸고 기기에 기억한다", () => {
-    useViewerStore.getState().toggleListView();
-    expect(useViewerStore.getState().listView).toBe("favorites");
-    expect(readSaved().listView).toBe("favorites");
+  it("setListView 로 목록 탭을 고르고 기기에 기억한다", () => {
+    useViewerStore.getState().setListView("recent");
 
-    useViewerStore.getState().toggleListView();
-    expect(useViewerStore.getState().listView).toBe("all");
+    expect(useViewerStore.getState().listView).toBe("recent");
+    expect(readSaved().listView).toBe("recent");
   });
 
   it("openHelp · closeHelp 로 도움말 창을 열고 닫으며, 열림은 기기에 기억하지 않는다", () => {

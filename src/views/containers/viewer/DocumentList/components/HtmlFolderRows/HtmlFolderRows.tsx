@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { type HtmlFolder, isHiddenPath, splitPath, useFolderStore } from "@libs/features/folder";
 import { favoriteKey, useViewerStore } from "@libs/features/viewer";
@@ -17,8 +17,10 @@ interface HtmlFolderRowsProps {
   htmlFolder: HtmlFolder;
   /** 줄 이름 */
   label: string;
-  /** 줄의 단. 전체 보기에서는 1(등록 폴더 아래), 즐겨찾기 보기에서는 0 */
+  /** 줄의 단. 폴더 탭에서는 1(등록 폴더 아래), 최근 · 즐겨찾기 탭에서는 0 */
   depth?: 0 | 1;
+  /** 이름 뒤에 붙는 것 — 없으면 문서 수 꼬리표. 최근 탭에서는 수정 시각 */
+  trailing?: ReactNode;
   /** 검색에서 문서 이름이 맞은 폴더 — 접혀 있어도 펼쳐서 맞은 문서를 보여 준다. 그동안은 줄을 눌러도 접히지 않는다 */
   forceExpanded?: boolean;
 }
@@ -27,7 +29,14 @@ interface HtmlFolderRowsProps {
 const DOCUMENT_DEPTH = { 0: 1, 1: 2 } as const;
 
 /** HTML 폴더 한 줄과 그 안의 문서 줄들. 줄 오른쪽 끝 ⋯ 메뉴의 「숨기기」 와 숨길 폴더 고르기 창도 여기서 띄운다 */
-const HtmlFolderRows = ({ folderId, htmlFolder, label, depth = 1, forceExpanded = false }: HtmlFolderRowsProps) => {
+const HtmlFolderRows = ({
+  folderId,
+  htmlFolder,
+  label,
+  depth = 1,
+  trailing = <Tag>{htmlFolder.documents.length}</Tag>,
+  forceExpanded = false,
+}: HtmlFolderRowsProps) => {
   // 처음에는 접혀 있다. 펼친 상태는 줄 밖(스토어)에 둬, 검색 · 형식 칩으로 줄이 잠깐 사라져도 남는다
   const expandKey = favoriteKey({ kind: "htmlFolder", folderId, path: htmlFolder.path });
   const isExpanded = useViewerStore(state => state.expandedHtmlFolders.includes(expandKey));
@@ -61,7 +70,7 @@ const HtmlFolderRows = ({ folderId, htmlFolder, label, depth = 1, forceExpanded 
         depth={depth}
         label={label}
         expanded={isOpen}
-        trailing={<Tag>{htmlFolder.documents.length}</Tag>}
+        trailing={trailing}
         actions={
           <>
             <FavoriteButton

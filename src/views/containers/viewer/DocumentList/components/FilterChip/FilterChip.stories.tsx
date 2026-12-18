@@ -1,4 +1,4 @@
-import { FileHtmlIcon, MarkdownIcon, StarIcon } from "@views/components/icons";
+import { FileHtmlIcon, MarkdownIcon } from "@views/components/icons";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
@@ -22,19 +22,3 @@ export const Off: Story = { args: { label: "MD", icon: <MarkdownIcon size={16} /
 
 /** 켜진 마지막 하나 — 끌 수 없어 흐리게 보인다 */
 export const Locked: Story = { args: { disabled: true } };
-
-/** 즐겨찾기 — 켜지면 별만 노랗다 */
-export const Favorite: Story = {
-  args: {
-    label: "즐겨찾기",
-    pressed: true,
-    icon: (
-      <span className="inline-flex text-favorite-on">
-        <StarIcon
-          size={16}
-          fill="currentColor"
-        />
-      </span>
-    ),
-  },
-};

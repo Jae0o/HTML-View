@@ -58,7 +58,7 @@ const useViewerStore = create<ViewerState>()(
         }),
       removeFavoritesOfFolder: folderId =>
         set(state => ({ favorites: state.favorites.filter(favorite => favorite.folderId !== folderId) })),
-      toggleListView: () => set(state => ({ listView: state.listView === "all" ? "favorites" : "all" })),
+      setListView: view => set({ listView: view }),
       // 켜진 형식이 그 하나뿐이면 끄지 않는다 — 목록이 빈 채로 남지 않게 (결정 MD-A2)
       toggleFormat: format =>
         set(state => {

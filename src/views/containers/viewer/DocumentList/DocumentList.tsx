@@ -4,13 +4,18 @@ import { filterFolders, findDocument, isFolderPickerSupported, useFolderStore } 
 import { favoriteKey, filterFoldersByFormat, resolveFavorites, useViewerStore } from "@libs/features/viewer";
 import { useEscClose } from "@libs/hooks/common";
 
-import { FloatingSurface, IconButton, SearchInput, Tooltip } from "@views/components/common";
-import { FileHtmlIcon, FolderPlusIcon, HelpIcon, MarkdownIcon, MenuIcon, StarIcon } from "@views/components/icons";
-import { SectionHeader } from "@views/components/viewer";
+import { FloatingSurface, IconButton, SearchInput, Spinner, Tooltip } from "@views/components/common";
+import { FileHtmlIcon, FolderPlusIcon, HelpIcon, MarkdownIcon, MenuIcon } from "@views/components/icons";
 
-import { favoriteLabel, filterFavorites } from "./DocumentList.utils";
-import { DocumentRow, FilterChip, FolderRows, HtmlFolderRows, SortableFolderRows } from "./components";
-import { useClickAway, useListFocus } from "./hooks";
+import {
+  favoriteLabel,
+  filterFavorites,
+  htmlFolderLabel,
+  modifiedLabel,
+  resolveRecentFolders,
+} from "./DocumentList.utils";
+import { DocumentRow, FilterChip, FolderRows, HtmlFolderRows, ListTabs, SortableFolderRows } from "./components";
+import { useClickAway, useListFocus, useModifiedTimes } from "./hooks";
 
 // 목록 상자 — 닫혀 있을 때는 지우지 않고 감추기만 한다(줄의 펼침 상태가 남는다).
 // 열 때는 접기 버튼 자리(= 닫혔을 때의 열기 버튼 자리)에서 펼쳐지고, 닫을 때는 그 자리로 접혀 들어간다 — 보이는 영역(clip-path)을 200ms 동안 넓히고 좁힌다.
@@ -36,8 +41,10 @@ const DocumentList = () => {
   const toggleList = useViewerStore(state => state.toggleList);
   const dismissList = useViewerStore(state => state.dismissList);
   const favorites = useViewerStore(state => state.favorites);
-  const isFavoritesView = useViewerStore(state => state.listView === "favorites");
-  const toggleListView = useViewerStore(state => state.toggleListView);
+  const listView = useViewerStore(state => state.listView);
+  const setListView = useViewerStore(state => state.setListView);
+  const isFavoritesView = listView === "favorites";
+  const isRecentView = listView === "recent";
   const visibleFormats = useViewerStore(state => state.visibleFormats);
   const toggleFormat = useViewerStore(state => state.toggleFormat);
   const isHtmlVisible = visibleFormats.includes("html");
@@ -73,11 +80,16 @@ const DocumentList = () => {
   const isSearching = query.trim() !== "";
   // 꺼진 형식의 문서를 먼저 뺀다 — 검색 · 즐겨찾기는 이 목록 하나로 거른다 (결정 MD-A3)
   const visibleFolders = filterFoldersByFormat(folders, visibleFormats);
-  // 검색 칸은 보기를 따라간다 — 전체 보기에서는 폴더 · 문서 이름을, 즐겨찾기 보기에서는 즐겨찾기 이름을 거른다
+  // 검색 칸은 탭을 따라간다 — 폴더 · 최근 탭에서는 폴더 · 문서 이름을, 즐겨찾기 탭에서는 즐겨찾기 이름을 거른다
   const matches = isFavoritesView ? [] : filterFolders(visibleFolders, query);
   const visibleFavorites = isFavoritesView ? filterFavorites(resolveFavorites(favorites, visibleFolders), query) : [];
+  const modifiedTimes = useModifiedTimes(folders, isRestored && isListVisible && isRecentView);
+  const recentFolders = isRecentView && modifiedTimes ? resolveRecentFolders(matches, modifiedTimes.times) : [];
   const searchLabel = isFavoritesView ? "즐겨찾기 검색" : "폴더 · 문서 검색";
-  const isEmpty = isFavoritesView ? visibleFavorites.length === 0 : matches.length === 0;
+  // 최근 탭은 지금 목록의 수정 시각을 다 읽기 전에는 비었다고 하지 않는다. 전에 읽은 줄이 있으면 그 줄을 그대로 둔다
+  const isReadingTimes = isRecentView && recentFolders.length === 0 && modifiedTimes?.folders !== folders;
+  const rowCount = { all: matches, recent: recentFolders, favorites: visibleFavorites }[listView].length;
+  const isEmpty = rowCount === 0 && !isReadingTimes;
 
   // 폴더를 열 수 없는 브라우저에서는 목록도 열기 버튼도 두지 않는다.
   // 저장된 폴더를 불러오기 전에도 그리지 않는다 — 빈 목록이 잠깐 비치거나, 불러오는 중에 폴더를 추가하는 일을 막는다
@@ -145,63 +157,76 @@ const DocumentList = () => {
           />
         </div>
 
-        {/* 목록 위 칩 — 즐겨찾기만 보기 · 보일 형식 (결정 MD-A1). 켜진 형식이 하나뿐이면 그 칩은 끌 수 없다 (MD-A2) */}
-        <div className="flex flex-wrap gap-8">
-          <FilterChip
-            label="즐겨찾기"
-            pressed={isFavoritesView}
-            icon={
-              <span className={isFavoritesView ? "inline-flex text-favorite-on" : "inline-flex"}>
-                <StarIcon
-                  size={16}
-                  fill={isFavoritesView ? "currentColor" : "none"}
-                />
-              </span>
-            }
-            onClick={toggleListView}
+        {/* 목록 탭 · 형식 칩 · 폴더 추가를 한 줄에 둔다 (결정 RL-A1 · A2). 좁으면 칩과 폴더 추가가 함께 다음 줄로 내려간다.
+            켜진 형식이 하나뿐이면 그 칩은 끌 수 없다 (MD-A2) */}
+        <div className="flex min-h-32 flex-wrap items-center gap-x-16 gap-y-8">
+          <ListTabs
+            view={listView}
+            onChange={setListView}
           />
-          <FilterChip
-            label="HTML"
-            pressed={isHtmlVisible}
-            disabled={isHtmlVisible && visibleFormats.length === 1}
-            icon={<FileHtmlIcon size={16} />}
-            onClick={() => toggleFormat("html")}
-          />
-          <FilterChip
-            label="MD"
-            pressed={isMdVisible}
-            disabled={isMdVisible && visibleFormats.length === 1}
-            icon={<MarkdownIcon size={16} />}
-            onClick={() => toggleFormat("md")}
-          />
+          <div className="flex flex-1 items-center gap-8">
+            <FilterChip
+              label="HTML"
+              pressed={isHtmlVisible}
+              disabled={isHtmlVisible && visibleFormats.length === 1}
+              icon={<FileHtmlIcon size={16} />}
+              onClick={() => toggleFormat("html")}
+            />
+            <FilterChip
+              label="MD"
+              pressed={isMdVisible}
+              disabled={isMdVisible && visibleFormats.length === 1}
+              icon={<MarkdownIcon size={16} />}
+              onClick={() => toggleFormat("md")}
+            />
+            {!isFavoritesView && (
+              <div className="ml-auto">
+                <Tooltip label="폴더 추가">
+                  <IconButton
+                    size="s"
+                    aria-label="폴더 추가"
+                    icon={<FolderPlusIcon />}
+                    onClick={addFolder}
+                  />
+                </Tooltip>
+              </div>
+            )}
+          </div>
         </div>
 
-        {isFavoritesView ? (
-          <SectionHeader title="즐겨찾기" />
-        ) : (
-          <SectionHeader
-            title="등록 폴더"
-            action={
-              <Tooltip label="폴더 추가">
-                <IconButton
-                  size="s"
-                  aria-label="폴더 추가"
-                  icon={<FolderPlusIcon />}
-                  onClick={addFolder}
-                />
-              </Tooltip>
-            }
-          />
-        )}
-
         <div className="flex min-h-0 flex-col overflow-y-auto">
-          {/* 등록 폴더 줄을 끌어 순서를 바꾼다 — 검색 중에는 끌지 못한다 */}
-          <SortableFolderRows
-            matches={matches}
-            isSearching={isSearching}
-          />
+          {/* 폴더 탭 — 등록 폴더 줄을 끌어 순서를 바꾼다. 검색 중에는 끌지 못한다 */}
+          {listView === "all" && (
+            <SortableFolderRows
+              matches={matches}
+              isSearching={isSearching}
+            />
+          )}
 
-          {/* 즐겨찾기 보기 — 켠 순서대로. 등록 폴더 · HTML 폴더는 펼쳐서 안쪽 문서까지 볼 수 있다 */}
+          {/* 최근 탭 — 최근 수정한 HTML 폴더부터. 이름은 「등록 폴더 / 경로」, 개수 대신 수정 시각을 붙인다 */}
+          {isReadingTimes && (
+            <div className="flex h-32 items-center justify-center">
+              <Spinner tone="neutral" />
+            </div>
+          )}
+          {modifiedTimes &&
+            recentFolders.map(({ folder, htmlFolder, modifiedAt, forceExpanded }) => (
+              <HtmlFolderRows
+                key={favoriteKey({ kind: "htmlFolder", folderId: folder.id, path: htmlFolder.path })}
+                folderId={folder.id}
+                htmlFolder={htmlFolder}
+                label={htmlFolderLabel(folder, htmlFolder)}
+                depth={0}
+                trailing={
+                  <span className="text-sm whitespace-nowrap text-text-tertiary">
+                    {modifiedLabel(modifiedAt, modifiedTimes.readAt)}
+                  </span>
+                }
+                forceExpanded={forceExpanded}
+              />
+            ))}
+
+          {/* 즐겨찾기 탭 — 켠 순서대로. 등록 폴더 · HTML 폴더는 펼쳐서 안쪽 문서까지 볼 수 있다 */}
           {visibleFavorites.map(favorite => {
             const key = favoriteKey(favorite.item);
 
@@ -239,6 +264,9 @@ const DocumentList = () => {
 
           {isEmpty && isSearching && (
             <p className="m-0 flex h-32 items-center pl-8 text-sm text-text-tertiary">검색 결과가 없습니다.</p>
+          )}
+          {isEmpty && !isSearching && isRecentView && (
+            <p className="m-0 flex h-32 items-center pl-8 text-sm text-text-tertiary">최근에 수정된 문서가 없습니다.</p>
           )}
           {isEmpty && !isSearching && isFavoritesView && (
             <p className="m-0 flex h-32 items-center pl-8 text-sm text-text-tertiary">

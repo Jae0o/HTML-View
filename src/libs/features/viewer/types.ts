@@ -14,5 +14,5 @@ export interface PendingLink {
   previous: DocumentLocation | null;
 }
 
-/** 목록 보기 — all 전체 · favorites 즐겨찾기만 */
-export type ListView = "all" | "favorites";
+/** 목록 탭 — all 폴더 · recent 최근 · favorites 즐겨찾기 */
+export type ListView = "all" | "recent" | "favorites";

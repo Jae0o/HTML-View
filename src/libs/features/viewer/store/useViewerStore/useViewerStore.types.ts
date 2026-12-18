@@ -13,7 +13,7 @@ export interface ViewerState {
   pendingLink: PendingLink | null;
   /** 즐겨찾기 — 켠 순서. 기기에 기억한다 */
   favorites: FavoriteItem[];
-  /** 목록 보기(전체 · 즐겨찾기만). 기기에 기억한다 */
+  /** 고른 목록 탭. 기기에 기억한다 */
   listView: ListView;
   /** 목록에 보일 문서 형식 — 늘 html · md 순서. 하나 이상 켜져 있다. 기기에 기억한다 (결정 MD-A2 · A4) */
   visibleFormats: DocumentFormat[];
@@ -42,8 +42,8 @@ export interface ViewerState {
   toggleFavorite: (item: FavoriteItem) => void;
   /** 등록 폴더와 그 안쪽 항목의 즐겨찾기를 모두 지운다 (등록 해제 때) */
   removeFavoritesOfFolder: (folderId: string) => void;
-  /** 전체 보기 ↔ 즐겨찾기만 보기 */
-  toggleListView: () => void;
+  /** 목록 탭을 고른다 */
+  setListView: (view: ListView) => void;
   /** 형식 칩 — 켜고 끈다. 켜진 것이 그 하나뿐이면 끄지 않는다 */
   toggleFormat: (format: DocumentFormat) => void;
   /** 새로고침 — 보던 문서를 파일에서 다시 읽게 한다 (결정 MD-A15)

@@ -6,5 +6,6 @@ export * from "./FolderRows";
 export * from "./HiddenFoldersDialog";
 export * from "./HidePathDialog";
 export * from "./HtmlFolderRows";
+export * from "./ListTabs";
 export * from "./MoreMenu";
 export * from "./SortableFolderRows";

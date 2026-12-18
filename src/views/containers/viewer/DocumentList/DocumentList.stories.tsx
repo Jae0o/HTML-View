@@ -107,7 +107,58 @@ export const NoFolder: Story = {
   },
 };
 
-/** 전체 보기에서 켠 별 — 켜진 줄은 노란 별이 늘 보인다 */
+// 스토리용 최근 문서 — 읽으면 정해 둔 시간만큼 전에 수정한 파일이 나온다
+const recentDocument = (name: string, minutesAgo: number) => ({
+  name,
+  fileName: `${name}.html`,
+  handle: {
+    getFile: async () => new File([""], `${name}.html`, { lastModified: Date.now() - minutesAgo * 60_000 }),
+  } as unknown as FileSystemFileHandle,
+});
+const RECENT_FOLDERS = [
+  {
+    ...FOLDERS[0],
+    htmlFolders: [
+      { path: "001-create-side-menu", documents: [recentDocument("구현 분석", 60 * 24), recentDocument("플랜", 12)] },
+      { path: "", documents: [recentDocument("개요", 60 * 24 * 400)] },
+      {
+        path: "003-refactor-side-menu-with-a-very-long-folder-name-for-truncation / completed",
+        documents: [recentDocument("결과 보고", 0)],
+      },
+    ],
+  },
+];
+
+/** 최근 탭 — 최근 수정한 폴더부터. 누르면 그 안의 문서가 최근 것부터 펼쳐진다 */
+export const RecentView: Story = {
+  beforeEach: () => {
+    useFolderStore.setState({ isRestored: true, folders: RECENT_FOLDERS });
+    useViewerStore.setState({ listView: "recent" });
+  },
+};
+
+/** 최근 탭 — 수정 시각을 처음 읽는 동안 */
+export const RecentViewReading: Story = {
+  beforeEach: () => {
+    const pending = { ...recentDocument("개요", 0), handle: { getFile: () => new Promise<File>(() => {}) } };
+
+    useFolderStore.setState({
+      isRestored: true,
+      folders: [{ ...FOLDERS[0], htmlFolders: [{ path: "", documents: [pending] }] }] as unknown as RegisteredFolder[],
+    });
+    useViewerStore.setState({ listView: "recent" });
+  },
+};
+
+/** 최근 탭 — 보일 문서가 없을 때 */
+export const RecentViewEmpty: Story = {
+  beforeEach: () => {
+    useFolderStore.setState({ isRestored: true, folders: [] });
+    useViewerStore.setState({ listView: "recent" });
+  },
+};
+
+/** 폴더 탭에서 켠 별 — 켜진 줄은 노란 별이 늘 보인다 */
 export const WithFavorites: Story = {
   beforeEach: () => {
     useViewerStore.setState({
@@ -120,7 +171,7 @@ export const WithFavorites: Story = {
   },
 };
 
-/** 즐겨찾기만 보기 — 켠 순서대로. HTML 폴더는 「등록 폴더 / 경로」 이름으로 보인다 */
+/** 즐겨찾기 탭 — 켠 순서대로. HTML 폴더는 「등록 폴더 / 경로」 이름으로 보인다 */
 export const FavoritesView: Story = {
   beforeEach: () => {
     useViewerStore.setState({
@@ -134,7 +185,7 @@ export const FavoritesView: Story = {
   },
 };
 
-/** 즐겨찾기만 보기 — 즐겨찾기가 없을 때 */
+/** 즐겨찾기 탭 — 즐겨찾기가 없을 때 */
 export const FavoritesViewEmpty: Story = {
   beforeEach: () => {
     useViewerStore.setState({ listView: "favorites", favorites: [] });
