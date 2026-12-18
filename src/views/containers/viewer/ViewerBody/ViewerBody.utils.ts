@@ -23,11 +23,12 @@ export const withLinkGuard = (html: string, restoreY = 0): string => {
 /**
  * 본문에 보여 줄 화면.
  * unsupported 폴더를 열 수 없는 브라우저 · restoring 저장된 폴더를 불러오는 중 · noFolder 등록 폴더 없음 ·
- * disconnected 폴더 연결 끊김 · noSelection 문서를 고르지 않음 · document 문서 · missing 고른 문서를 찾지 못함.
+ * disconnected 폴더 연결 끊김 · noSelection 문서를 고르지 않음 · document 문서 · missing 고른 문서를 찾지 못함 ·
+ * unregistered 링크의 문서가 등록되지 않은 폴더에 있음.
  * document 는 문서 안 그림을 읽을 등록 폴더와 문서 폴더 경로를 함께 갖는다
  */
 export type BodyView =
-  | { kind: "unsupported" | "restoring" | "noFolder" | "noSelection" }
+  | { kind: "unsupported" | "restoring" | "noFolder" | "noSelection" | "unregistered" }
   | { kind: "disconnected" | "missing"; folderId: string }
   | { kind: "document"; document: DocumentEntry; folder: RegisteredFolder; path: string };
 
@@ -54,6 +55,7 @@ export const resolveBodyView = ({
   // 링크로 들어왔으면 링크의 문서가 먼저다. 찾았으면 고른 문서와 같게 다룬다
   const target = pendingLink && resolveDocumentLink(folders, pendingLink);
   if (target?.kind === "disconnected" || target?.kind === "missing") return target;
+  if (target?.kind === "unregistered") return { kind: "unregistered" };
 
   const selected = target?.kind === "found" ? target.location : selectedDocument;
 

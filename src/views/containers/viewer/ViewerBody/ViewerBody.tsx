@@ -71,6 +71,25 @@ const ViewerBody = () => {
     );
   }
 
+  // 폴더를 추가하면 목록이 바뀌어 링크의 문서가 이어서 열린다 (결정 RL-A6)
+  if (view.kind === "unregistered") {
+    return center(
+      <EmptyState
+        title="등록되지 않은 폴더의 문서입니다"
+        description="이 문서가 든 폴더를 추가하면 바로 열립니다."
+        actions={
+          <Button
+            variant="primary"
+            icon={<FolderPlusIcon />}
+            onClick={addFolder}
+          >
+            폴더 추가
+          </Button>
+        }
+      />,
+    );
+  }
+
   if (view.kind === "noFolder") {
     return center(
       <EmptyState

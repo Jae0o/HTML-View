@@ -57,7 +57,7 @@ describe("resolveBodyView", () => {
     });
   });
 
-  it("링크로 들어왔으면 링크의 문서가 먼저다 — 찾음 · 끊긴 폴더 · 문서 없음", () => {
+  it("링크로 들어왔으면 링크의 문서가 먼저다 — 찾음 · 끊긴 폴더 · 문서 없음 · 등록되지 않은 폴더", () => {
     const linked = { ...base, pendingLink: { path: "home/a/plan-a/결과.html", previous: null } };
 
     expect(resolveBodyView(linked)).toMatchObject({ kind: "document", document, path: "plan-a" });
@@ -69,6 +69,10 @@ describe("resolveBodyView", () => {
       kind: "missing",
       folderId: "a",
     });
+    expect(resolveBodyView({ ...linked, pendingLink: { path: "other/결과.html", previous: null } }).kind).toBe(
+      "unregistered",
+    );
+    expect(resolveBodyView({ ...linked, folders: [] }).kind).toBe("unregistered");
   });
 
   it("고른 문서의 폴더가 연결 끊김이면 그 폴더를 다시 연결하게 한다", () => {

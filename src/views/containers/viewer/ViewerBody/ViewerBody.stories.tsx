@@ -227,6 +227,18 @@ export const DocumentError: Story = {
   },
 };
 
+/** 문서 링크로 들어왔는데 그 폴더가 등록되지 않았다 — 폴더를 추가하면 문서가 이어서 열린다 */
+export const Unregistered: Story = {
+  beforeEach: () => {
+    useFolderStore.setState({ isRestored: true, folders: [] });
+    useViewerStore.setState({
+      ...LIST_CLOSED,
+      selectedDocument: null,
+      pendingLink: { path: "other-project/plan-a/결과.html", previous: null },
+    });
+  },
+};
+
 /** 등록 폴더의 연결이 끊겼다 — 「다시 연결」 은 읽기 권한을 다시 묻는다 */
 export const Disconnected: Story = {
   beforeEach: () => {
