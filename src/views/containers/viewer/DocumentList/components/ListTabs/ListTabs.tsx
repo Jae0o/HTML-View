@@ -6,9 +6,9 @@ interface ListTabsProps {
 }
 
 const TABS: { view: ListView; label: string }[] = [
-  { view: "all", label: "폴더" },
   { view: "recent", label: "최근" },
   { view: "favorites", label: "즐겨찾기" },
+  { view: "all", label: "폴더" },
 ];
 
 // 높이 · 안쪽 여백 · 둥글기는 옆에 나란히 놓이는 칩(FilterChip)과 같다
@@ -17,7 +17,7 @@ const TAB_ON_CLASS =
 const TAB_OFF_CLASS =
   "inline-flex h-[2.4rem] cursor-pointer items-center rounded-6 bg-transparent px-8 text-sm text-text-secondary hover:bg-surface-hover";
 
-/** 목록 탭 — 폴더 · 최근 · 즐겨찾기 중 하나만 켜진다 (결정 RL-A1). 눌림 상태(aria-pressed)로 알린다 */
+/** 목록 탭 — 최근 · 즐겨찾기 · 폴더 중 하나만 켜진다 (결정 RL-A1, 순서 2026-12-18). 눌림 상태(aria-pressed)로 알린다 */
 const ListTabs = ({ view, onChange }: ListTabsProps) => (
   <div
     role="group"

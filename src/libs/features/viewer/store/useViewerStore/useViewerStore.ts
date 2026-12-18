@@ -25,7 +25,7 @@ const useViewerStore = create<ViewerState>()(
       selectedDocument: null,
       pendingLink: null,
       favorites: [],
-      listView: "all",
+      listView: "recent",
       visibleFormats: ["html", "md"],
       reloadCount: 0,
       isHelpOpen: false,

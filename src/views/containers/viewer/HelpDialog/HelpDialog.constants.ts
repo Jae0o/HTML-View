@@ -10,7 +10,7 @@ export const HELP_COPY = {
     { title: "찾기 · 즐겨찾기", description: "검색 칸으로 폴더와 문서 이름을 찾고, 별을 눌러 즐겨찾기에 모읍니다." },
     {
       title: "보기 · 필터",
-      description: "목록 위 탭으로 폴더 · 최근 · 즐겨찾기를 바꿔 봅니다. 옆의 칩으로 HTML · MD 를 켜고 끕니다.",
+      description: "목록 위 탭으로 최근 · 즐겨찾기 · 폴더를 바꿔 봅니다. 옆의 칩으로 HTML · MD 를 켜고 끕니다.",
     },
     {
       title: "정리",
